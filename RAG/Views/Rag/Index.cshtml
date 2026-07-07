@@ -1,0 +1,75 @@
+@model RagViewModel
+
+@{
+    ViewData["Title"] = "Chat with your files";
+}
+
+<h1 class="mb-4">Chat with your files</h1>
+
+<form asp-action="Index" method="post" enctype="multipart/form-data" id="rag-form">
+    <div class="mb-3">
+        <label asp-for="UploadFile" class="form-label">Upload a .txt or .docx file</label>
+        <input asp-for="UploadFile" class="form-control" type="file" accept=".txt,.docx" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Question" class="form-label">Question</label>
+        <textarea asp-for="Question" class="form-control" rows="3" placeholder="Ask a question about the uploaded content"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Ask</button>
+    <span class="ms-3 d-none" id="loading-indicator">
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="ms-2">Working...</span>
+    </span>
+    @Html.AntiForgeryToken()
+</form>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-warning mt-4">@Model.ErrorMessage</div>
+}
+
+@if (Model.ChunksIndexed.HasValue)
+{
+    <div class="alert alert-success mt-4">
+        Indexed @Model.ChunksIndexed.Value chunk(s).
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Answer))
+{
+    <div class="card mt-4">
+        <div class="card-header">Answer</div>
+        <div class="card-body">
+            <p class="card-text">@Model.Answer</p>
+        </div>
+    </div>
+}
+
+@if (Model.RetrievedChunks.Count > 0)
+{
+    <div class="card mt-4">
+        <div class="card-header">Retrieved Chunks</div>
+        <div class="card-body">
+            <ol class="mb-0">
+                @foreach (var chunk in Model.RetrievedChunks)
+                {
+                    <li class="mb-2"><pre class="mb-0">@chunk</pre></li>
+                }
+            </ol>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('rag-form');
+        const loading = document.getElementById('loading-indicator');
+        if (form && loading) {
+            form.addEventListener('submit', () => {
+                loading.classList.remove('d-none');
+            });
+        }
+    </script>
+}
